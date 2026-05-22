@@ -1,6 +1,6 @@
 import threading
 
-from app.core.config import POLL_SECONDS
+from app.core.config import AUTO_RECOMMEND_ON_POLL, POLL_SECONDS
 from app.services.ml_service import MLService
 
 
@@ -23,6 +23,10 @@ class PollerWorker:
                 result = self.service.poll_latest_once()
                 if result:
                     print(f"[POLL] {result}")
+                if AUTO_RECOMMEND_ON_POLL:
+                    recommendations = self.service.recommend_cached_updates(result)
+                    if recommendations:
+                        print(f"[RECOMMEND] {recommendations}")
             except Exception as exc:
                 print(f"[POLL] Error: {exc}")
             self.stop_event.wait(POLL_SECONDS)

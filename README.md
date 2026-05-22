@@ -19,6 +19,7 @@ uvicorn run:app --host 0.0.0.0 --port 8100 --reload
 - `BACKEND_BASE_URL=http://localhost:8000`
 - `DEVICE_IDS=esp32-room-a,esp32-room-b`
 - `POLL_SECONDS=2`
+- `AUTO_RECOMMEND_ON_POLL=true`
 - `BACKGROUND_AUTOTRAIN_SECONDS=900`
 - `FORECAST_INTERVAL_SECONDS=60`
 - `HABIT_INTERVAL_SECONDS=30`
@@ -35,10 +36,15 @@ uvicorn run:app --host 0.0.0.0 --port 8100 --reload
 
 ## Backend integration
 
-This ML service posts inference results to backend endpoint:
+The ML worker polls latest telemetry from backend and caches each new timestamp.
+With `AUTO_RECOMMEND_ON_POLL=true`, every newly cached telemetry row triggers
+inference and the ML service posts the recommendation to backend endpoint:
 
 - `POST /ml/recommendations`
 
 The backend stores the recommendation and publishes MQTT to:
 
 - `devices/{device_id}/ml-setpoint`
+
+If live history or a trained model is not ready yet, the recommendation still
+contains the configured fallback `DEFAULT_SETPOINT`.

@@ -276,6 +276,26 @@ class MLService:
             result[device_id] = "cached"
         return result
 
+    def recommend_cached_updates(self, poll_result: Dict[str, str]) -> Dict[str, str]:
+        result: Dict[str, str] = {}
+        for device_id, poll_status in poll_result.items():
+            if poll_status != "cached":
+                continue
+
+            try:
+                recommendation = self.recommend(device_id)
+            except Exception as exc:
+                result[device_id] = f"error: {exc}"
+                continue
+
+            if recommendation.get("log_warning"):
+                result[device_id] = f"warning: {recommendation['log_warning']}"
+            elif LOG_RECOMMENDATIONS_TO_BACKEND:
+                result[device_id] = "posted"
+            else:
+                result[device_id] = "generated"
+        return result
+
     def _build_bucketed_history(self, device_id: str, interval_seconds: int) -> List[Dict[str, Any]]:
         cache = list(self.raw_cache.get(device_id, []))
         if not cache:

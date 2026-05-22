@@ -5,6 +5,7 @@ UTC = timezone.utc
 BACKEND_BASE_URL = os.getenv("BACKEND_BASE_URL", "http://localhost:8000")
 DEVICE_IDS = [x.strip() for x in os.getenv("DEVICE_IDS", "").split(",") if x.strip()]
 POLL_SECONDS = int(os.getenv("POLL_SECONDS", "2"))
+AUTO_RECOMMEND_ON_POLL = os.getenv("AUTO_RECOMMEND_ON_POLL", "true").lower() == "true"
 CACHE_MAXLEN = int(os.getenv("CACHE_MAXLEN", "4000"))
 MIN_SETPOINT = float(os.getenv("MIN_SETPOINT", "27.0"))
 MAX_SETPOINT = float(os.getenv("MAX_SETPOINT", "32.0"))
